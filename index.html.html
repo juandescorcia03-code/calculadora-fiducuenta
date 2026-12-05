@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0b0f19">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Fiducuenta Studio — Proyección de Ahorro</title>
+  <style>
+    :root {
+      --bg-body: #0b0f19;
+      --bg-card: #111827;
+      --bg-surface: #161f33;
+      --bg-input: #0b0f19;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-glow: rgba(56, 189, 248, 0.28);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --purple: #a78bfa;
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      line-height: 1.45;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .topbar p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .btn-reset {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-reset:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Segmented Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 5px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-strong);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Summary Grid */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 600px) {
+      .summary-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .stat-card.highlight {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.14), rgba(22, 31, 51, 0.95));
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .stat-value {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .stat-value.positive {
+      color: var(--green);
+    }
+
+    .stat-value.tax-col {
+      color: var(--amber);
+    }
+
+    /* Chart */
+    .chart-wrapper {
+      position: relative;
+      width: 100%;
+      height: 270px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 12px 8px 8px;
+      margin-bottom: 12px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* Controls */
+    .section-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .switch-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .switch-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .pill {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .pill-blue {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .pill-amber {
+      color: var(--amber);
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .control-group {
+      margin-bottom: 15px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .control-val {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    select {
+      width: 100%;
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 0 0 4px var(--accent-glow);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border: none;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 0 0 4px var(--accent-glow);
+    }
+
+    .tooltip {
+      position: absolute;
+      background: rgba(11, 15, 25, 0.96);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.76rem;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.65);
+      z-index: 10;
+      white-space: nowrap;
+    }
+
+    .footer-note {
+      margin-top: 12px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h1>Fiducuenta Studio</h1>
+        <p>Proyección de ahorro con tramos de aporte y cálculo fiscal en Colombia</p>
+      </div>
+      <button type="button" class="btn-reset" id="btnReset">Restablecer</button>
+    </div>
+
+    <div class="summary-grid">
+      <div class="stat-card">
+        <span class="stat-label">Capital aportado</span>
+        <span class="stat-value" id="val-contributions">$0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Rendimientos brutos</span>
+        <span class="stat-value" id="val-gross-interest">$0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Impuestos / Retención</span>
+        <span class="stat-value tax-col" id="val-tax">$0</span>
+      </div>
+      <div class="stat-card highlight">
+        <span class="stat-label" id="lbl-final-card">Total neto estimado</span>
+        <span class="stat-value positive" id="val-net-total">$0</span>
+      </div>
+    </div>
+
+    <div class="chart-wrapper" id="chart-container">
+      <canvas id="growthChart"></canvas>
+      <div class="tooltip" id="chartTooltip"></div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item">
+        <span class="dot" style="background: #38bdf8;"></span>
+        <span>Saldo bruto</span>
+      </div>
+      <div class="legend-item">
+        <span class="dot" style="background: #10b981;"></span>
+        <span>Saldo neto</span>
+      </div>
+      <div class="legend-item">
+        <span class="dot" style="background: #a78bfa;"></span>
+        <span>Capital aportado</span>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="tab-base">Inversión</button>
+      <button type="button" class="tab-btn" data-tab="tab-cuota">Cambio de cuota</button>
+      <button type="button" class="tab-btn" data-tab="tab-impuestos">Impuestos (CO)</button>
+    </div>
+
+    <!-- Pestaña 1: Inversión base -->
+    <div class="tab-panel active" id="tab-base">
+      <div class="section-card">
+        <div class="control-group">
+          <div class="control-header">
+            <label class="control-label" for="initial">Saldo inicial</label>
+            <span class="control-val" id="label-initial">$500.000</span>
+          </div>
+          <input type="range" id="initial" min="0" max="20000000" step="500000" value="500000">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label class="control-label" for="monthly">Aporte mensual inicial</label>
+            <span class="control-val" id="label-monthly">$400.000</span>
+          </div>
+          <input type="range" id="monthly" min="0" max="3000000" step="50000" value="400000">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label class="control-label" for="rate">Tasa Efectiva Anual (%)</label>
+            <span class="control-val" id="label-rate">9,0%</span>
+          </div>
+          <input type="range" id="rate" min="1" max="18" step="0.5" value="9">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label class="control-label" for="years">Plazo total (años)</label>
+            <span class="control-val" id="label-years">30 años</span>
+          </div>
+          <input type="range" id="years" min="2" max="40" step="1" value="30">
+        </div>
+      </div>
+    </div>
+
+    <!-- Pestaña 2: Cambio de cuota -->
+    <div class="tab-panel" id="tab-cuota">
+      <div class="section-card">
+        <div class="toggle-row">
+          <label class="switch-label">
+            <input type="checkbox" id="enableStepChange" checked style="accent-color: var(--accent);">
+            <span>Modificar aporte mensual en el camino</span>
+          </label>
+          <span class="pill pill-blue" id="stepBadge">Activo desde el año 10</span>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label class="control-label" for="changeYear">Año en que cambia la cuota</label>
+            <span class="control-val" id="label-changeYear">Año 10</span>
+          </div>
+          <input type="range" id="changeYear" min="1" max="29" step="1" value="10">
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label class="control-label" for="newMonthly">Nuevo aporte mensual (mayor o menor)</label>
+            <span class="control-val" id="label-newMonthly">$700.000</span>
+          </div>
+          <input type="range" id="newMonthly" min="0" max="4000000" step="50000" value="700000">
+        </div>
+      </div>
+    </div>
+
+    <!-- Pestaña 3: Impuestos Colombia -->
+    <div class="tab-panel" id="tab-impuestos">
+      <div class="section-card">
+        <div class="toggle-row">
+          <label class="switch-label">
+            <input type="checkbox" id="applyTax" checked style="accent-color: var(--amber);">
+            <span>Calcular ganancia después de impuestos</span>
+          </label>
+          <span class="pill pill-amber" id="taxBadge">Activo</span>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label class="control-label" for="taxProfile">Régimen de retención y componente inflacionario</label>
+          </div>
+          <select id="taxProfile">
+            <option value="0.07_inf" selected>Retención estándar (7%) + Componente inflacionario (55,43%)</option>
+            <option value="0.07_noinf">Retención estándar (7%) sin descuento inflacionario</option>
+            <option value="0.04_inf">Retención reducida (4%) + Componente inflacionario (55,43%)</option>
+            <option value="0.00_exempt">Exento / 0% en simulación</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label class="control-label" for="marginalRate">Tasa marginal estimada en renta (%)</label>
+            <span class="control-val" id="label-marginal">19,0%</span>
+          </div>
+          <input type="range" id="marginalRate" min="0" max="39" step="1" value="19">
+        </div>
+      </div>
+    </div>
+
+    <p class="footer-note">
+      *Simulación educativa mes a mes bajo normativa fiscal colombiana de referencia (retención sobre rendimientos y componente inflacionario de referencia del Decreto 898 de 2026: 55,43%). No constituye asesoría tributaria ni financiera.
+    </p>
+  </div>
+
+  <script>
+    const INFLATION_COMPONENT_REF = 0.5543;
+
+    const inputs = {
+      enableStepChange: document.getElementById('enableStepChange'),
+      changeYear: document.getElementById('changeYear'),
+      newMonthly: document.getElementById('newMonthly'),
+      applyTax: document.getElementById('applyTax'),
+      taxProfile: document.getElementById('taxProfile'),
+      marginalRate: document.getElementById('marginalRate'),
+      initial: document.getElementById('initial'),
+      monthly: document.getElementById('monthly'),
+      rate: document.getElementById('rate'),
+      years: document.getElementById('years')
+    };
+
+    const labels = {
+      stepBadge: document.getElementById('stepBadge'),
+      changeYear: document.getElementById('label-changeYear'),
+      newMonthly: document.getElementById('label-newMonthly'),
+      marginal: document.getElementById('label-marginal'),
+      initial: document.getElementById('label-initial'),
+      monthly: document.getElementById('label-monthly'),
+      rate: document.getElementById('label-rate'),
+      years: document.getElementById('label-years'),
+      contributions: document.getElementById('val-contributions'),
+      grossInterest: document.getElementById('val-gross-interest'),
+      tax: document.getElementById('val-tax'),
+      netTotal: document.getElementById('val-net-total'),
+      finalCard: document.getElementById('lbl-final-card'),
+      taxBadge: document.getElementById('taxBadge')
+    };
+
+    const canvas = document.getElementById('growthChart');
+    const ctx = canvas.getContext('2d');
+    const tooltip = document.getElementById('chartTooltip');
+
+    let chartData = [];
+
+    // Tabs switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Reset button
+    document.getElementById('btnReset').addEventListener('click', () => {
+      inputs.initial.value = 500000;
+      inputs.monthly.value = 400000;
+      inputs.rate.value = 9;
+      inputs.years.value = 30;
+      inputs.enableStepChange.checked = true;
+      inputs.changeYear.value = 10;
+      inputs.newMonthly.value = 700000;
+      inputs.applyTax.checked = true;
+      inputs.taxProfile.value = '0.07_inf';
+      inputs.marginalRate.value = 19;
+      calculateSeries();
+    });
+
+    function formatCOP(num) {
+      return '$' + Math.round(num).toLocaleString('es-CO');
+    }
+
+    function formatShortCOP(num) {
+      if (num >= 1e9) return '$' + (num / 1e9).toFixed(1) + 'B';
+      if (num >= 1e6) return '$' + (num / 1e6).toFixed(0) + 'M';
+      if (num >= 1e3) return '$' + (num / 1e3).toFixed(0) + 'k';
+      return '$' + Math.round(num);
+    }
+
+    function getEffectiveTaxRateOnInterest() {
+      if (!inputs.applyTax.checked) return 0;
+      const profile = inputs.taxProfile.value;
+      const marginal = parseFloat(inputs.marginalRate.value) / 100;
+      if (profile === '0.00_exempt') return 0;
+
+      let whRate = 0.07;
+      let useInflationComponent = true;
+      if (profile === '0.07_noinf') {
+        whRate = 0.07;
+        useInflationComponent = false;
+      } else if (profile === '0.04_inf') {
+        whRate = 0.04;
+        useInflationComponent = true;
+      }
+
+      const taxableBaseFactor = useInflationComponent ? (1 - INFLATION_COMPONENT_REF) : 1;
+      const incomeTaxOnInterest = marginal * taxableBaseFactor;
+      return Math.min(0.60, Math.max(whRate, incomeTaxOnInterest));
+    }
+
+    function calculateSeries() {
+      const initial = parseFloat(inputs.initial.value);
+      const monthly1 = parseFloat(inputs.monthly.value);
+      const rate = parseFloat(inputs.rate.value);
+      const years = parseInt(inputs.years.value, 10);
+
+      inputs.changeYear.max = Math.max(1, years - 1);
+      if (parseInt(inputs.changeYear.value, 10) >= years) {
+        inputs.changeYear.value = Math.max(1, years - 1);
+      }
+
+      const stepEnabled = inputs.enableStepChange.checked;
+      const changeYear = parseInt(inputs.changeYear.value, 10);
+      const monthly2 = parseFloat(inputs.newMonthly.value);
+      const marginalPct = parseFloat(inputs.marginalRate.value);
+      const taxEnabled = inputs.applyTax.checked;
+
+      labels.initial.textContent = formatCOP(initial);
+      labels.monthly.textContent = formatCOP(monthly1);
+      labels.rate.textContent = rate.toFixed(1).replace('.', ',') + '%';
+      labels.years.textContent = years + (years === 1 ? ' año' : ' años');
+      labels.changeYear.textContent = 'Año ' + changeYear;
+      labels.newMonthly.textContent = formatCOP(monthly2);
+      labels.marginal.textContent = marginalPct.toFixed(1).replace('.', ',') + '%';
+
+      inputs.changeYear.disabled = !stepEnabled;
+      inputs.newMonthly.disabled = !stepEnabled;
+      inputs.taxProfile.disabled = !taxEnabled;
+      inputs.marginalRate.disabled = !taxEnabled;
+
+      if (stepEnabled) {
+        const diff = monthly2 - monthly1;
+        const tag = diff > 0 ? 'Sube' : (diff < 0 ? 'Baja' : 'Igual');
+        labels.stepBadge.textContent = `${tag} a ${formatShortCOP(monthly2)} en año ${changeYear}`;
+      } else {
+        labels.stepBadge.textContent = 'Cuota fija';
+      }
+
+      const effTaxRate = getEffectiveTaxRateOnInterest();
+      labels.taxBadge.textContent = taxEnabled
+        ? `Carga est.: ${(effTaxRate * 100).toFixed(1).replace('.', ',')}%`
+        : 'Sin impuestos';
+      labels.finalCard.textContent = taxEnabled ? 'Total neto estimado' : 'Total bruto estimado';
+
+      const monthlyRate = rate > 0 ? Math.pow(1 + rate / 100, 1 / 12) - 1 : 0;
+      const changeMonth = changeYear * 12;
+
+      let balance = initial;
+      let totalContributions = initial;
+
+      const data = [{
+        year: 0,
+        contributions: initial,
+        grossTotal: initial,
+        grossInterest: 0,
+        taxAmount: 0,
+        netTotal: initial,
+        activeMonthly: monthly1
+      }];
+
+      const totalMonths = years * 12;
+      for (let m = 1; m <= totalMonths; m++) {
+        const currentContribution = (stepEnabled && m > changeMonth) ? monthly2 : monthly1;
+        balance = balance * (1 + monthlyRate) + currentContribution;
+        totalContributions += currentContribution;
+
+        if (m % 12 === 0) {
+          const yearNum = m / 12;
+          const grossInterest = Math.max(0, balance - totalContributions);
+          const taxAmount = grossInterest * effTaxRate;
+          const netTotal = balance - taxAmount;
+
+          data.push({
+            year: yearNum,
+            contributions: totalContributions,
+            grossTotal: balance,
+            grossInterest,
+            taxAmount,
+            netTotal,
+            activeMonthly: currentContribution
+          });
+        }
+      }
+
+      const finalPoint = data[data.length - 1];
+      labels.contributions.textContent = formatCOP(finalPoint.contributions);
+      labels.grossInterest.textContent = formatCOP(finalPoint.grossInterest);
+      labels.tax.textContent = formatCOP(finalPoint.taxAmount);
+      labels.netTotal.textContent = formatCOP(finalPoint.netTotal);
+
+      chartData = data;
+      drawChart();
+    }
+
+    function drawChart(hoverIndex = null) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const width = rect.width;
+      const height = rect.height;
+      const padLeft = 54;
+      const padRight = 14;
+      const padTop = 14;
+      const padBottom = 26;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      ctx.clearRect(0, 0, width, height);
+      if (chartData.length === 0) return;
+
+      const maxVal = Math.max(...chartData.map(d => d.grossTotal)) * 1.08 || 1;
+      const maxYear = chartData[chartData.length - 1].year || 1;
+
+      const getX = (year) => padLeft + (year / maxYear) * plotW;
+      const getY = (val) => padTop + plotH - (val / maxVal) * plotH;
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+
+      const gridSteps = 4;
+      for (let i = 0; i <= gridSteps; i++) {
+        const val = (maxVal / gridSteps) * i;
+        const y = getY(val);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(width - padRight, y);
+        ctx.stroke();
+        ctx.fillText(formatShortCOP(val), padLeft - 6, y);
+      }
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      const xStep = maxYear <= 10 ? 2 : 5;
+      for (let y = 0; y <= maxYear; y += xStep) {
+        const x = getX(y);
+        ctx.fillText(y + 'a', x, padTop + plotH + 8);
+      }
+
+      if (inputs.enableStepChange.checked) {
+        const cy = parseInt(inputs.changeYear.value, 10);
+        if (cy > 0 && cy < maxYear) {
+          const cx = getX(cy);
+          ctx.beginPath();
+          ctx.setLineDash([3, 3]);
+          ctx.moveTo(cx, padTop);
+          ctx.lineTo(cx, padTop + plotH);
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+
+      const gradient = ctx.createLinearGradient(0, padTop, 0, padTop + plotH);
+      gradient.addColorStop(0, 'rgba(16, 185, 129, 0.28)');
+      gradient.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+
+      ctx.beginPath();
+      ctx.moveTo(getX(0), getY(0));
+      chartData.forEach(d => ctx.lineTo(getX(d.year), getY(d.netTotal)));
+      ctx.lineTo(getX(maxYear), getY(0));
+      ctx.closePath();
+      ctx.fillStyle = gradient;
+      ctx.fill();
+
+      ctx.beginPath();
+      chartData.forEach((d, idx) => {
+        const x = getX(d.year);
+        const y = getY(d.grossTotal);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      chartData.forEach((d, idx) => {
+        const x = getX(d.year);
+        const y = getY(d.netTotal);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.setLineDash([5, 4]);
+      chartData.forEach((d, idx) => {
+        const x = getX(d.year);
+        const y = getY(d.contributions);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = '#a78bfa';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (hoverIndex !== null && chartData[hoverIndex]) {
+        const d = chartData[hoverIndex];
+        const hx = getX(d.year);
+
+        ctx.beginPath();
+        ctx.moveTo(hx, padTop);
+        ctx.lineTo(hx, padTop + plotH);
+        ctx.strokeStyle = 'rgba(248, 250, 252, 0.3)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        const points = [
+          { y: getY(d.grossTotal), color: '#38bdf8' },
+          { y: getY(d.netTotal), color: '#10b981' },
+          { y: getY(d.contributions), color: '#a78bfa' }
+        ];
+        points.forEach(pt => {
+          ctx.beginPath();
+          ctx.arc(hx, pt.y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = pt.color;
+          ctx.fill();
+        });
+      }
+    }
+
+    function handlePointer(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      const padLeft = 54;
+      const padRight = 14;
+      const plotW = rect.width - padLeft - padRight;
+      const relX = clientX - rect.left - padLeft;
+
+      if (relX < 0 || relX > plotW || chartData.length === 0) {
+        tooltip.style.opacity = 0;
+        drawChart(null);
+        return;
+      }
+
+      const maxYear = chartData[chartData.length - 1].year;
+      const yearIdx = Math.round((relX / plotW) * maxYear);
+      const clampedIdx = Math.max(0, Math.min(chartData.length - 1, yearIdx));
+      const d = chartData[clampedIdx];
+
+      drawChart(clampedIdx);
+
+      tooltip.innerHTML = `
+        <div style="font-weight:700; color:#f8fafc; margin-bottom:4px;">Año ${d.year} <span style="font-weight:400; color:#94a3b8;">(Cuota: ${formatShortCOP(d.activeMonthly)}/mes)</span></div>
+        <div style="color:#38bdf8;">Bruto: <b>${formatCOP(d.grossTotal)}</b></div>
+        <div style="color:#10b981;">Neto est.: <b>${formatCOP(d.netTotal)}</b></div>
+        <div style="color:#f59e0b;">Impuesto est.: <b>${formatCOP(d.taxAmount)}</b></div>
+        <div style="color:#a78bfa;">Aportado: <b>${formatCOP(d.contributions)}</b></div>
+      `;
+      tooltip.style.opacity = 1;
+
+      const tipRect = tooltip.getBoundingClientRect();
+      let leftPos = (clientX - rect.left) - tipRect.width / 2;
+      leftPos = Math.max(8, Math.min(rect.width - tipRect.width - 8, leftPos));
+      tooltip.style.left = leftPos + 'px';
+      tooltip.style.top = '8px';
+    }
+
+    canvas.addEventListener('mousemove', (e) => handlePointer(e.clientX));
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) handlePointer(e.touches[0].clientX);
+    }, { passive: true });
+    canvas.addEventListener('mouseleave', () => {
+      tooltip.style.opacity = 0;
+      drawChart(null);
+    });
+    canvas.addEventListener('touchend', () => {
+      tooltip.style.opacity = 0;
+      drawChart(null);
+    });
+
+    Object.values(inputs).forEach(el => {
+      el.addEventListener('input', calculateSeries);
+      el.addEventListener('change', calculateSeries);
+    });
+    window.addEventListener('resize', () => drawChart());
+
+    calculateSeries();
+  </script>
+</body>
+</html>
